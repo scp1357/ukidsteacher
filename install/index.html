@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!--
+  하늘영광교회 유치부 교사 앱 — 설치 페이지 (주소: https://scp1357.github.io/ukidsteacher/install/)
+  · 이 주소를 열면 ‘홈 화면에 추가’ 화면이 나와요. 안드로이드는 버튼을 누르면 설치 창이 바로 뜨고, 아이폰은 설치 방법을 보여 줘요.
+  · 설치한 아이콘으로 열면 이 페이지가 바로 교사 앱(교사 홈)을 열어요. 본래 주소(…/ukidsteacher/)는 그대로예요.
+  · 같은 폴더의 manifest.webmanifest · sw.js 와 한 묶음이에요. 아이콘·그림은 바깥 폴더(../)의 파일을 함께 써요.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>유치부 교사 앱 설치</title>
+<meta name="description" content="하늘영광교회 유치부 교사 앱을 휴대폰 홈 화면에 설치해요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="하늘영광교회 유치부 교사">
+<meta property="og:title" content="📲 유치부 교사 앱 설치하기">
+<meta property="og:description" content="눌러서 휴대폰 홈 화면에 ‘유치부 교사’ 앱을 추가하세요.">
+<meta property="og:image" content="https://scp1357.github.io/ukidsteacher/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="600">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://scp1357.github.io/ukidsteacher/share.png">
+<link rel="icon" type="image/png" href="../favicon.png?v=1">
+<link rel="apple-touch-icon" href="../icon-180.png?v=1">
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<meta name="theme-color" content="#8FD0F5">
+<meta name="apple-mobile-web-app-title" content="유치부 교사">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html,body{margin:0;height:100%;background:#F3F5F9}
+  body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#16304F}
+  /* 설치 화면 */
+  #land{min-height:100%;min-height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#8FD0F5,#C9E9FB 55%,#F3F5F9)}
+  #land img{width:112px;height:112px;border-radius:28px;box-shadow:0 10px 28px rgba(30,80,130,.28)}
+  #land h1{margin:18px 0 4px;font-size:23px;letter-spacing:-.04em}
+  #land p.lead{margin:0 0 22px;font-size:15px;color:#2D5A85;line-height:1.55}
+  #ibtn{width:100%;max-width:340px;border:0;border-radius:18px;background:#27477E;color:#fff;font:inherit;font-size:19px;font-weight:800;padding:18px;cursor:pointer;
+    box-shadow:0 8px 20px rgba(39,71,126,.3)}
+  #ibtn:active{transform:scale(.98)}
+  #state{margin:12px 0 0;font-size:13.5px;color:#4A6684;min-height:20px}
+  #open{margin-top:18px;font-size:14.5px;font-weight:700;color:#27477E}
+  #done{display:none;margin-top:6px}
+  body.ok #done{display:block}
+  body.ok #ibtn{background:#3E8E5A}
+  .feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 22px}
+  .feat span{background:rgba(255,255,255,.75);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#27477E}
+  /* 설치한 앱으로 열었을 때 */
+  #app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:none;background:#F3F5F9}
+  body.run #land{display:none}
+  body.run #app{display:block}
+  /* 설치 방법 안내 창 */
+  #guide{position:fixed;inset:0;z-index:5;display:none;align-items:flex-end;justify-content:center;background:rgba(15,30,55,.55)}
+  #guide.on{display:flex}
+  #guide .sheet{width:100%;max-width:480px;box-sizing:border-box;background:#fff;border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:left;animation:up .25s ease-out}
+  @keyframes up{from{transform:translateY(40px);opacity:0}}
+  #guide h3{margin:0 0 4px;font-size:19px;letter-spacing:-.03em}
+  #guide p.sub{margin:0 0 14px;color:#5B6B82;font-size:14px;line-height:1.5}
+  #guide ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  #guide li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px dashed #E2E7EF;font-size:15.5px;line-height:1.5}
+  #guide li:first-child{border-top:0}
+  #guide li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#27477E;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  #guide b.k{display:inline-block;padding:1px 8px;border-radius:7px;background:#EEF3FB;color:#27477E;white-space:nowrap}
+  #guide .go{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;background:#27477E;color:#fff;font:inherit;font-size:16px;font-weight:800;padding:14px;text-align:center;text-decoration:none;box-sizing:border-box}
+  #guide .close{display:block;width:100%;margin-top:8px;border:0;background:none;color:#5B6B82;font:inherit;font-size:15px;padding:10px;cursor:pointer}
+</style>
+</head>
+<body>
+<main id="land">
+  <img src="../icon-512.png?v=1" alt="">
+  <h1>유치부 교사 앱</h1>
+  <p class="lead">하늘영광교회 유치부 선생님 전용 앱이에요.<br>홈 화면에 추가하면 아이콘을 눌러 바로 열 수 있어요.</p>
+  <div class="feat"><span>출석 체크</span><span>아이들 정보</span><span>공과 준비</span><span>공지 · 기도제목</span></div>
+  <button type="button" id="ibtn">📲 홈 화면에 추가</button>
+  <p id="state"></p>
+  <p id="done">홈 화면에 생긴 <b>‘유치부 교사’</b> 아이콘을 눌러 열어 주세요.</p>
+  <a id="open" href="../">설치하지 않고 바로 열기 ›</a>
+</main>
+<iframe id="app" title="하늘영광교회 유치부 교사" allow="clipboard-write; fullscreen"></iframe>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle"><div class="sheet" id="gBody"></div></div>
+
+<script>
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+
+  /* ───── 설치한 아이콘으로 열었을 때: 교사 앱을 이 화면 안에서 열어요(본래 입구 페이지와 같은 방식) ───── */
+  // ▼ 교사 홈 웹앱 주소(…/exec)
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbyJ4Ko1E8C9WZDea6aqb_IXvhUoAc-sjINrV7QYNqAVDbA-zQLiGvudqS1Q9u36KCME/exec';
+  var APP_RE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/;
+  function startApp() {
+    var app = document.getElementById('app');
+    function withW(u) { var i = u.indexOf('#'), b = i < 0 ? u : u.slice(0, i), h = i < 0 ? '' : u.slice(i); return /[?&]w=1(&|$)/.test(b) ? u : b + (b.indexOf('?') < 0 ? '?' : '&') + 'w=1' + h; }
+    function openApp(u) { app.setAttribute('src', withW(u)); }
+    document.body.classList.add('run');
+    try { history.replaceState({ u: APP_URL }, ''); } catch (e) { /* 그대로 */ }
+    openApp(APP_URL);
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (!d || d.type !== 'tch-nav' || typeof d.url !== 'string') return;
+      if (!/^https:\/\/[\w.-]+\.googleusercontent\.com$/.test(e.origin) || !APP_RE.test(d.url)) return; // 교사 앱이 보낸 것만
+      try { history.pushState({ u: d.url }, ''); } catch (err) { /* 그대로 */ }
+      openApp(d.url);
+    });
+    window.addEventListener('popstate', function (e) { openApp((e.state && e.state.u) || APP_URL); });
+  }
+
+  // 서비스 워커(안드로이드에서 버튼 하나로 설치하려면 필요해요)
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  if (standalone) startApp();
+  else (function () {
+    /* ───── 설치 화면 ───── */
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    var inKakao = /KAKAOTALK/i.test(ua);
+    var inApp = inKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|DaumApps|BAND\/|everytimeApp|; wv\)/i.test(ua);
+    var isIOSChrome = /CriOS/.test(ua), isSamsung = /SamsungBrowser/i.test(ua);
+    var here = location.href.split('#')[0], hostPath = here.replace(/^https?:\/\//, '');
+    var deferred = null, gBox = document.getElementById('guide'), gBody = document.getElementById('gBody'), state = document.getElementById('state');
+
+    function closeGuide() { gBox.classList.remove('on'); }
+    function guide(title, sub, steps, extra) {
+      gBody.innerHTML = '<h3 id="gTitle">' + title + '</h3>' + (sub ? '<p class="sub">' + sub + '</p>' : '')
+        + '<ol>' + steps.map(function (s) { return '<li><span>' + s + '</span></li>'; }).join('') + '</ol>'
+        + (extra || '') + '<button type="button" class="close" data-gclose>닫기</button>';
+      gBox.classList.add('on');
+    }
+    function installed() { document.body.classList.add('ok'); document.getElementById('ibtn').textContent = '✅ 설치했어요'; state.textContent = ''; closeGuide(); }
+
+    if (inKakao) state.textContent = '카카오톡 안에서는 누르면 크롬/사파리로 열려요.';
+    else if (isIOS) state.textContent = '아이폰은 누르면 설치 방법이 나와요 (세 번만 누르면 돼요).';
+
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; state.textContent = '버튼을 누르면 바로 설치돼요.'; });
+    window.addEventListener('appinstalled', function () { deferred = null; installed(); });
+
+    function install() {
+      if (document.body.classList.contains('ok')) return;
+      // ① 안드로이드 크롬 · 삼성 인터넷 · 엣지: 설치 창이 바로 떠요
+      if (deferred) {
+        var d = deferred; deferred = null;
+        d.prompt();
+        (d.userChoice || Promise.resolve({})).then(function (c) { if (c && c.outcome === 'accepted') installed(); else state.textContent = '설치를 취소했어요. 다시 누르면 방법을 알려 드려요.'; });
+        return;
+      }
+      // ② 카카오톡 안: 휴대폰 기본 인터넷으로 다시 열기
+      if (inKakao) {
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here);
+        setTimeout(function () {
+          guide('인터넷 앱에서 열어 주세요', '카카오톡 안에서는 홈 화면에 추가할 수 없어요.',
+            [(isIOS ? '사파리' : '크롬') + '가 열리면 <b class="k">📲 홈 화면에 추가</b>를 다시 눌러 주세요.',
+             '안 열리면 카카오톡 오른쪽 아래(또는 위) <b class="k">⋮</b> · <b class="k">⋯</b>를 누르고 <b class="k">다른 브라우저로 열기</b>를 골라요.']);
+        }, 700);
+        return;
+      }
+      // ③ 네이버 · 인스타그램 · 밴드 등 다른 앱 안
+      if (inApp) {
+        if (isAndroid) { location.href = 'intent://' + hostPath + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(here) + ';end'; return; }
+        guide('사파리에서 열어 주세요', '이 앱 안에서는 홈 화면에 추가할 수 없어요.',
+          ['화면 위나 아래의 <b class="k">⋯</b> 또는 <b class="k">공유</b> 버튼을 눌러요.', '<b class="k">Safari로 열기</b>(또는 <b class="k">브라우저로 열기</b>)를 골라요.', '사파리에서 <b class="k">📲 홈 화면에 추가</b>를 다시 눌러 주세요.']);
+        return;
+      }
+      // ④ 아이폰 · 아이패드: 애플이 버튼 하나 설치를 막아 두어서 방법을 보여 줘요
+      if (isIOS) {
+        if (isIOSChrome) guide('아이폰 홈 화면에 추가하기', '크롬에서는 이렇게 해요.',
+          ['주소창 오른쪽의 <b class="k">공유 □↑</b> 버튼을 눌러요.', '목록에서 <b class="k">홈 화면에 추가</b>를 눌러요. (안 보이면 목록을 아래로 내려요)', '오른쪽 위 <b class="k">추가</b>를 누르면 끝! 양 아이콘이 생겨요.']);
+        else guide('아이폰 홈 화면에 추가하기', '세 번만 눌러 주세요.',
+          ['사파리 아래쪽(또는 주소창 옆)의 <b class="k">공유 □↑</b> 버튼을 눌러요. 안 보이면 <b class="k">⋯</b>를 먼저 눌러요.', '목록을 아래로 내려 <b class="k">홈 화면에 추가</b>를 눌러요.', '<b class="k">웹 앱으로 열기</b>가 켜져 있는지 보고, 오른쪽 위 <b class="k">추가</b>를 누르면 끝! 양 아이콘이 생겨요.'],
+          '<p class="sub" style="margin:12px 0 0">홈 화면의 ‘유치부 교사’ 아이콘으로 열면 주소창 없이 앱처럼 열려요.</p>');
+        return;
+      }
+      // ⑤ 안드로이드인데 설치 창이 아직 준비되지 않았을 때(이미 설치했거나 다른 브라우저)
+      if (isAndroid) {
+        guide('안드로이드 홈 화면에 추가하기', '이미 설치했다면 홈 화면이나 앱 목록에서 ‘유치부 교사’를 찾아보세요.',
+          isSamsung ? ['아래쪽의 <b class="k">≡</b> 메뉴를 눌러요.', '<b class="k">현재 페이지 추가</b> → <b class="k">홈 화면</b>을 눌러요.', '<b class="k">추가</b>를 누르면 끝!']
+                    : ['오른쪽 위 <b class="k">⋮</b> 메뉴를 눌러요.', '<b class="k">앱 설치</b> 또는 <b class="k">홈 화면에 추가</b>를 눌러요.', '<b class="k">설치</b>(또는 <b class="k">추가</b>)를 누르면 끝!'],
+          isSamsung ? '' : '<a class="go" href="intent://' + hostPath + '#Intent;scheme=https;package=com.android.chrome;end">크롬으로 열기</a>');
+        return;
+      }
+      guide('휴대폰에서 열어 주세요', '이 주소를 휴대폰으로 보내서 열면 설치할 수 있어요.',
+        ['카카오톡 등으로 이 주소를 휴대폰에 보내요.', '휴대폰에서 열고 <b class="k">📲 홈 화면에 추가</b>를 눌러요.', '컴퓨터 크롬에서는 주소창 오른쪽의 <b class="k">설치 ⊕</b> 아이콘으로도 설치할 수 있어요.']);
+    }
+
+    document.getElementById('ibtn').addEventListener('click', install);
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-gclose]') || e.target === gBox) closeGuide(); });
+  })();
+</script>
+</body>
+</html>
